@@ -1,0 +1,34 @@
+name: CI
+
+# The repository tests its own reusable workflows by calling each one on a tiny fixture project.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-lint:
+    uses: ./.github/workflows/workflow-lint.yml
+
+  python:
+    uses: ./.github/workflows/python-ci.yml
+    with:
+      working-directory: tests/fixtures/python-app
+
+  terraform:
+    uses: ./.github/workflows/terraform-ci.yml
+    with:
+      working-directory: tests/fixtures/terraform-module
+
+  container:
+    uses: ./.github/workflows/container-scan.yml
+    with:
+      context: tests/fixtures/container
+      dockerfile: tests/fixtures/container/Dockerfile
