@@ -1,0 +1,16 @@
+# .github/workflows/ci.yml in a Python project
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    uses: IpshitaChaudhary/ipshita_github_actions_reusable_workflows/.github/workflows/python-ci.yml@v1
+    with:
+      python-versions: '["3.11", "3.12", "3.13"]'
+      test-command: pytest -q --maxfail=1

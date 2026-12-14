@@ -1,0 +1,28 @@
+# .github/workflows/terraform.yml in an infrastructure repository
+name: Terraform
+on:
+  pull_request:
+    paths: ["terraform/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: IpshitaChaudhary/ipshita_github_actions_reusable_workflows/.github/workflows/terraform-ci.yml@v1
+    with:
+      working-directory: terraform
+      terraform-version: "1.9.8"
+
+  plan:
+    needs: validate
+    # the called workflow needs the OIDC token, so the caller job must allow it
+    permissions:
+      contents: read
+      id-token: write
+    uses: IpshitaChaudhary/ipshita_github_actions_reusable_workflows/.github/workflows/terraform-plan.yml@v1
+    with:
+      working-directory: terraform
+      terraform-version: "1.9.8"
+      aws-role-to-assume: arn:aws:iam::123456789012:role/example-terraform-plan
+      aws-region: eu-west-1
